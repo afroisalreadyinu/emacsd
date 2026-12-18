@@ -58,6 +58,7 @@
 (global-unset-key (kbd "s-k"))
 (global-set-key (kbd "C-c d") 'xref-find-definitions)
 
+
 (setq ibuffer-expert t
       ibuffer-show-empty-filter-groups nil
       ibuffer-saved-filter-groups '(("default"
@@ -128,13 +129,14 @@
 
 (use-package ido-completing-read+
   :ensure t
-  :init (ido-ubiquitous-mode 1))
+  :init (ido-ubiquitous-mode 1)
+  :custom (ido-enable-flex-matching t)) ;; enable fuzzy matching
+(ido-everywhere 1)
 
 (require 'uniquify)
 (setq
   uniquify-buffer-name-style 'post-forward
   uniquify-separator ":")
-(setq ido-enable-flex-matching t) ;; enable fuzzy matching
 
 (require 'utils)
 
@@ -166,8 +168,10 @@
 		     evil-collection evil-magit exec-path-from-shell f fiplr fish-mode framemove
 		     go-mode hcl-mode highlight ido-completing-read+ inf-mongo ivy js2-mode lsp-mode
 		     lsp-ui magit markdown-mode ob-go org-cliplink projectile rainbow-delimiters
-		     rjsx-mode rust-mode s scala-mode slime smex tree-sitter tree-sitter-langs
-		     turkish typescript-mode use-package vtrem yaml-mode zenburn-theme))
+		     rjsx-mode rust-mode s scala-mode slime smex tla-pcal-mode tree-sitter
+		     tree-sitter-langs turkish typescript-mode use-package vtrem yaml-mode
+		     zenburn-theme))
+ '(package-vc-selected-packages '((tla-pcal-mode :url "https://github.com/mrc/tla-tools")))
  '(warning-suppress-log-types '((comp))))
 
 (custom-set-faces
@@ -300,30 +304,6 @@
  '((go . t)))
 (put 'downcase-region 'disabled nil)
 
-;; TODO how to make sure
-;; npm i -g typescript-language-server; npm i -g typescript
-;; has been executed
-;; also same thing for go get golang.org/x/tools/gopls
-;; (use-package lsp-mode
-;;   :ensure t
-;;   :init (setq lsp-keymap-prefix "C-c C-l")
-;;   :config (add-hook 'go-mode-hook #'lsp-deferred)
-;;   (add-hook 'typescript-mode-hook #'lsp-deferred))
-
-(use-package lsp-mode
-  :ensure t
-  :init
-  (setq lsp-keymap-prefix "C-c s")
-  :hook ((js-mode          . lsp-deferred)
-         (js-ts-mode       . lsp-deferred)
-         (typescript-mode . lsp-deferred)
-         (typescript-ts-mode . lsp-deferred)
-         (tsx-ts-mode      . lsp-deferred)
-         (lsp-mode         . lsp-enable-which-key-integration))
-  :commands (lsp lsp-deferred))
-
-(use-package lsp-ui :ensure t :commands lsp-ui-mode)
-
 (use-package typescript-mode :ensure t)
 
 (use-package emmet-mode
@@ -366,3 +346,14 @@
 
 (use-package tree-sitter :ensure t)
 (use-package tree-sitter-langs :ensure t)
+
+(use-package tla-pcal-mode
+  :vc (:url "https://github.com/mrc/tla-tools" :rev :newest))
+
+(use-package lsp-mode
+  :ensure t
+  :init (setq lsp-keymap-prefix "S-l")
+  :commands lsp
+  :hook ((typescript-mode . lsp-deferred)))
+
+(use-package lsp-ui :ensure t :commands lsp-ui-mode)
