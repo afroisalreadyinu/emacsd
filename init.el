@@ -353,7 +353,12 @@
 (use-package lsp-mode
   :ensure t
   :init (setq lsp-keymap-prefix "S-l")
-  :commands lsp
-  :hook ((typescript-mode . lsp-deferred)))
+  :commands (lsp lsp-deferred)
+  :hook ((typescript-mode . lsp-deferred))
+  :custom
+  (lsp-clients-tsgo-path
+   (expand-file-name
+    "~/.local/ts7/node_modules/@typescript/typescript-darwin-arm64/lib/tsc"))
+  (lsp-disabled-clients '(ts-ls jsts-ls)))
 
 (use-package lsp-ui :ensure t :commands lsp-ui-mode)
